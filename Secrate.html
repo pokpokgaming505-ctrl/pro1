@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Vault</title>
+  <link rel="stylesheet" href="assets/css/secrate.css" />
+  <link rel="stylesheet" href="/CC_Taieb_S/assets/css/secrate.css" />
+  <link rel="stylesheet" href="Assets/css/secrate.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell" id="app-shell" style="display:none;">
+    <section class="card topbar">
+      <div class="between">
+        <div>
+          <div class="title">Secret Vault</div>
+          <div class="muted">Rules, strategies, theory and research archive (locked)</div>
+        </div>
+        <div class="top-actions">
+          <span id="user-chip" class="pill"></span>
+          <button id="go-main" class="secondary">Back to Main</button>
+        </div>
+      </div>
+      <div class="tab-toggle" id="tab-toggle" style="margin-top:12px;">
+        <button data-tab="vault" class="active">Vault</button>
+        <button data-tab="research">Research</button>
+      </div>
+    </section>
+
+    <section id="tab-vault" class="tab-panel active">
+      <div class="workspace">
+        <div class="card stack">
+          <h3>Add / Edit Vault Item</h3>
+          <input id="secret-edit-id" type="hidden" />
+          <div>
+            <label>Category</label>
+            <select id="secret-type">
+              <option value="rule">Rules</option>
+              <option value="strategy">Strategies</option>
+              <option value="theory">Theory</option>
+            </select>
+          </div>
+          <div>
+            <label>Priority</label>
+            <select id="secret-priority">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label>Used For</label>
+            <select id="secret-purpose">
+              <option value="visualization">Visualization</option>
+              <option value="scripting">Scripting</option>
+              <option value="voice">Voice</option>
+              <option value="idea">Idea</option>
+              <option value="editing">Editing</option>
+              <option value="uploading">Uploading</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div id="secret-purpose-custom-wrap" style="display:none;">
+            <label>Custom Purpose</label>
+            <input id="secret-purpose-custom" placeholder="Write custom purpose" />
+          </div>
+          <div>
+            <label>Title</label>
+            <input id="secret-title" placeholder="e.g. High-retention intro rule" />
+          </div>
+          <div>
+            <label>Details</label>
+            <textarea id="secret-body" placeholder="Write full rule/strategy/theory details..."></textarea>
+          </div>
+          <div class="between">
+            <button id="save-secret-entry">Save Entry</button>
+            <button id="clear-secret-form" class="secondary">Clear</button>
+          </div>
+        </div>
+
+        <div class="category-grid">
+          <div class="card stack">
+            <div class="between">
+              <h3>Rules</h3>
+              <span id="count-rule" class="pill">0</span>
+            </div>
+            <div id="secret-list-rule" class="entry-list"></div>
+          </div>
+          <div class="card stack">
+            <div class="between">
+              <h3>Strategies</h3>
+              <span id="count-strategy" class="pill">0</span>
+            </div>
+            <div id="secret-list-strategy" class="entry-list"></div>
+          </div>
+          <div class="card stack">
+            <div class="between">
+              <h3>Theory</h3>
+              <span id="count-theory" class="pill">0</span>
+            </div>
+            <div id="secret-list-theory" class="entry-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-research" class="tab-panel">
+      <div class="workspace">
+        <div class="card stack">
+          <h3>Add / Edit Research</h3>
+          <input id="research-edit-id" type="hidden" />
+          <div>
+            <label>Category</label>
+            <select id="research-type">
+              <option value="rule">Rule Research</option>
+              <option value="strategy">Strategy Research</option>
+              <option value="theory">Theory Research</option>
+            </select>
+          </div>
+          <div>
+            <label>Priority</label>
+            <select id="research-priority">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label>Used For</label>
+            <select id="research-purpose">
+              <option value="visualization">Visualization</option>
+              <option value="scripting">Scripting</option>
+              <option value="voice">Voice</option>
+              <option value="idea">Idea</option>
+              <option value="editing">Editing</option>
+              <option value="uploading">Uploading</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div id="research-purpose-custom-wrap" style="display:none;">
+            <label>Custom Purpose</label>
+            <input id="research-purpose-custom" placeholder="Write custom purpose" />
+          </div>
+          <div>
+            <label>Topic</label>
+            <input id="research-title" placeholder="e.g. Advanced voice pacing" />
+          </div>
+          <div>
+            <label>Research Notes</label>
+            <textarea id="research-body" placeholder="What did you research? what changed?"></textarea>
+          </div>
+          <div class="between">
+            <button id="save-research-entry">Save Research</button>
+            <button id="clear-research-form" class="secondary">Clear</button>
+          </div>
+        </div>
+
+        <div class="right-stack">
+          <div class="card stack">
+            <div class="between">
+              <h3>Research Assistant</h3>
+              <span id="assist-status" class="pill">Ready</span>
+            </div>
+            <div class="assist-row">
+              <input id="research-web-query" placeholder="Search Google for research..." />
+              <button id="research-google" class="secondary">Google</button>
+            </div>
+            <div id="research-web-results" class="web-results"></div>
+            <div class="assist-row">
+              <input id="research-ai-query" placeholder="Ask AI about this topic..." />
+              <button id="research-ai-ask">Ask AI</button>
+            </div>
+            <label class="assist-inline"><input id="research-ai-context" type="checkbox" checked /> Include vault + research context</label>
+            <div class="assist-panels">
+              <div class="assist-panel">
+                <div class="between">
+                  <strong>ChatGPT</strong>
+                  <span id="assist-openai-state" class="pill">Idle</span>
+                </div>
+                <div id="assist-openai-response" class="assist-response muted">No response yet.</div>
+              </div>
+              <div class="assist-panel">
+                <div class="between">
+                  <strong>Gemini</strong>
+                  <span id="assist-gemini-state" class="pill">Idle</span>
+                </div>
+                <div id="assist-gemini-response" class="assist-response muted">No response yet.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card stack">
+            <div class="between">
+              <h3>Research History</h3>
+              <span id="research-count" class="pill">0</span>
+            </div>
+            <div id="research-list" class="entry-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="pass-modal" class="modal">
+    <div class="card stack">
+      <h3 id="pass-reason">Password required</h3>
+      <input id="pass-input" type="password" placeholder="Enter password" />
+      <div class="between">
+        <button id="pass-cancel" class="secondary">Cancel</button>
+        <button id="pass-accept">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    (function () {
+      const scriptSets = [
+        ['assets/js/config.js', '/CC_Taieb_S/assets/js/config.js', 'Assets/js/config.js'],
+        ['assets/js/backend-bridge.js', '/CC_Taieb_S/assets/js/backend-bridge.js', 'Assets/js/backend-bridge.js'],
+        ['assets/js/secrate.js', '/CC_Taieb_S/assets/js/secrate.js', 'Assets/js/secrate.js']
+      ];
+      function loadCandidate(candidates) {
+        return new Promise((resolve, reject) => {
+          let idx = 0;
+          const tryNext = () => {
+            if (idx >= candidates.length) { reject(new Error('script-not-found')); return; }
+            const src = candidates[idx++];
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => resolve(src);
+            s.onerror = tryNext;
+            document.body.appendChild(s);
+          };
+          tryNext();
+        });
+      }
+      scriptSets.reduce((p, set) => p.then(() => loadCandidate(set)), Promise.resolve()).catch(() => {});
+    })();
+  </script>
+</body>
+</html>
+

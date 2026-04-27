@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Creation Login</title>
+  <link rel="stylesheet" href="assets/css/log.css" />
+  <link rel="stylesheet" href="/CC_Taieb_S/assets/css/log.css" />
+  <link rel="stylesheet" href="Assets/css/log.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <section class="card">
+    <h2>Content Creation Login</h2>
+    <p>Use Login for existing account, Create Account for new one.</p>
+    <form id="auth-form" class="stack">
+      <div>
+        <label>Username</label>
+        <input id="auth-username" required autocomplete="username" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="auth-password" type="password" required autocomplete="current-password" />
+      </div>
+      <div class="remember">
+        <input type="checkbox" id="remember" /> <span>Remember me</span>
+      </div>
+      <div class="auth-actions">
+        <button type="submit">Login</button>
+        <button type="button" id="create-btn" class="secondary">Create Account</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    (function () {
+      const scriptSets = [
+        ['assets/js/config.js', '/CC_Taieb_S/assets/js/config.js', 'Assets/js/config.js'],
+        ['assets/js/backend-bridge.js', '/CC_Taieb_S/assets/js/backend-bridge.js', 'Assets/js/backend-bridge.js'],
+        ['assets/js/log.js', '/CC_Taieb_S/assets/js/log.js', 'Assets/js/log.js']
+      ];
+      function loadCandidate(candidates) {
+        return new Promise((resolve, reject) => {
+          let idx = 0;
+          const tryNext = () => {
+            if (idx >= candidates.length) { reject(new Error('script-not-found')); return; }
+            const src = candidates[idx++];
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => resolve(src);
+            s.onerror = tryNext;
+            document.body.appendChild(s);
+          };
+          tryNext();
+        });
+      }
+      scriptSets.reduce((p, set) => p.then(() => loadCandidate(set)), Promise.resolve()).catch(() => {});
+    })();
+  </script>
+</body>
+</html>
+

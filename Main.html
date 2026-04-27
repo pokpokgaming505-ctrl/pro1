@@ -1,0 +1,729 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Creation Planner</title>
+  <link rel="stylesheet" href="assets/css/main.css" />
+  <link rel="stylesheet" href="/CC_Taieb_S/assets/css/main.css" />
+  <link rel="stylesheet" href="Assets/css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <main>
+    <section id="dashboard">
+      <header class="app-bar">
+        <div class="header-meta">
+          <div class="title">Content Creation</div>
+          <p class="muted" id="welcome-text"></p>
+          <div class="pill" id="dhaka-clock">Asia/Dhaka --:--:--</div>
+        </div>
+        <div class="flex">
+          <button id="modify-btn" class="secondary">Modify</button>
+          <button id="secret-btn" class="secondary">Secret</button>
+          <button id="chat-btn" class="secondary">Chat</button>
+          <button id="clock-btn" class="secondary" title="Work Timer">&#9200;</button>
+          <button id="brain-btn" class="secondary" title="Brain Assistant">&#129504;</button>
+          <div id="settings-btn" class="settings" title="Settings">&#9881;</div>
+          <div id="profile-btn" class="profile" title="Profile"><div id="avatar" class="avatar"></div></div>
+        </div>
+      </header>
+
+      <div class="action-row">
+        <div id="projects-panel" class="card stack">
+          <div class="between">
+            <h3>Projects</h3>
+            <div class="project-toolbar">
+              <button id="new-project">New Project</button>
+              <button id="open-trash" class="secondary">Trash</button>
+            </div>
+          </div>
+          <div id="projects-empty" class="muted">No projects yet.</div>
+          <div id="projects" class="projects-grid"></div>
+        </div>
+
+        <div class="stack">
+          <div class="year-calendar card">
+            <div class="year-nav">
+              <button id="year-prev" class="secondary">&uarr; Previous</button>
+              <h4 id="year-label">2026</h4>
+              <button id="year-next" class="secondary">&darr; Next</button>
+            </div>
+            <div class="months" id="year-months"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card employees-wrap stack">
+        <div class="between">
+          <h3>Employees</h3>
+          <span class="muted">AI + Human workforce with role-based project/task access</span>
+        </div>
+        <div class="employees-grid">
+          <div class="stack">
+            <h4>Add / Edit Employee</h4>
+            <input id="emp-edit-id" type="hidden" />
+            <div class="grid-2">
+              <div>
+                <label>Employee Type</label>
+                <select id="emp-type">
+                  <option value="ai">AI Employee</option>
+                  <option value="human">Human Employee</option>
+                </select>
+              </div>
+              <div>
+                <label>Name</label>
+                <input id="emp-name" placeholder="e.g. Script Assistant / Rahim" />
+              </div>
+              <div>
+                <label>Role</label>
+                <input id="emp-role" placeholder="e.g. Script Reviewer" />
+              </div>
+              <div>
+                <label>Permission</label>
+                <select id="emp-permission">
+                  <option value="read">Read Only</option>
+                  <option value="suggest">Suggest Edit</option>
+                </select>
+              </div>
+              <div>
+                <label>Project Access</label>
+                <select id="emp-project-access"></select>
+              </div>
+              <div>
+                <label>Task Access</label>
+                <select id="emp-stage-access"></select>
+              </div>
+              <div>
+                <label>Connector (API)</label>
+                <select id="emp-connector">
+                  <option value="manual">Manual</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Gemini</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="telegram">Telegram</option>
+                  <option value="discord">Discord</option>
+                  <option value="slack">Slack</option>
+                  <option value="messenger">Messenger</option>
+                </select>
+              </div>
+              <div>
+                <label>API Handle / ID</label>
+                <input id="emp-handle" placeholder="chat id / webhook / account id" />
+              </div>
+              <div>
+                <label>Employee API Key</label>
+                <input id="emp-api-key" type="password" autocomplete="off" placeholder="Dedicated employee API key/token" />
+              </div>
+              <div>
+                <label>Employee API Endpoint (optional)</label>
+                <input id="emp-api-endpoint" placeholder="Webhook URL (optional)" />
+              </div>
+            </div>
+            <div id="emp-conn-status" class="muted"></div>
+            <div class="flex">
+              <button id="save-employee">Save Employee</button>
+              <button id="clear-employee" class="secondary">Clear</button>
+            </div>
+          </div>
+          <div class="card stack">
+            <div class="between">
+              <h4>AI Employees</h4>
+              <span id="emp-ai-count" class="pill">0</span>
+            </div>
+            <div id="emp-ai-list" class="employee-list"></div>
+          </div>
+          <div class="card stack">
+            <div class="between">
+              <h4>Human Employees</h4>
+              <span id="emp-human-count" class="pill">0</span>
+            </div>
+            <div id="emp-human-list" class="employee-list"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- New Project Modal -->
+  <div id="project-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3 id="project-modal-title">New Project</h3>
+        <button id="close-project-modal" class="secondary">Close</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Project name</label>
+          <input id="proj-name" placeholder="e.g. March Long Video" />
+        </div>
+        <div>
+          <label>Video type</label>
+          <select id="proj-type">
+            <option value="long">Long Video</option>
+            <option value="short">Short Video</option>
+          </select>
+        </div>
+        <div>
+          <label>Duration (days)</label>
+          <select id="proj-duration"></select>
+          <input id="proj-duration-custom" class="hidden" type="number" min="1" placeholder="Custom days" style="margin-top:8px;" />
+        </div>
+        <div>
+          <label>Start date</label>
+          <input id="proj-start" type="date" />
+        </div>
+        <div>
+          <label>Finish date</label>
+          <input id="proj-end" type="date" />
+        </div>
+      </div>
+      <div class="between">
+        <h4>Stages</h4>
+        <div class="flex">
+          <button id="template-long" class="secondary">Use 30-day template</button>
+          <button id="template-short" class="secondary">Use 6-day template</button>
+          <button id="add-stage" class="secondary">+ Add stage</button>
+        </div>
+      </div>
+      <div class="muted">Stage fields order: Title | Days | Daily Minutes</div>
+      <div id="stage-list" class="stage-list"></div>
+      <div class="between">
+        <div class="muted">Each stage row: title + days + required minutes/day. Tasks show as checkboxes; calendar is built from your date range.</div>
+        <button id="save-project">Save & Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project View Modal -->
+  <div id="project-view" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <div>
+          <h3 id="view-title"></h3>
+          <div class="chip-row">
+            <span class="chip" id="view-range"></span>
+            <span class="chip" id="view-type"></span>
+            <span class="chip" id="view-progress"></span>
+          </div>
+        </div>
+        <div class="flex">
+          <button id="export-project" class="secondary">Export</button>
+          <button id="edit-project" class="secondary">Edit</button>
+          <button id="delete-project" class="danger">Delete</button>
+          <button id="close-project-view" class="secondary">Close</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="stage-board" id="view-stages"></div>
+        <div class="stack" id="project-side-panels">
+          <div class="card project-side-card" style="padding:14px;">
+            <div class="between">
+              <h4>Project Calendar</h4>
+              <div class="pill" id="calendar-days-count"></div>
+            </div>
+            <div id="project-calendar" class="calendar-strip"></div>
+          </div>
+          <div class="card project-side-card" style="padding:14px;">
+            <div class="between">
+              <h4>Daily Logs</h4>
+              <button id="add-log" class="secondary">Add log</button>
+            </div>
+            <div id="log-list" class="log-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3>Settings</h3>
+        <button id="close-settings" class="secondary">Close</button>
+      </div>
+      <div class="settings-grid">
+        <h4>Password</h4>
+        <label>Old password</label>
+        <input id="old-pass" type="password" />
+        <label>New password</label>
+        <input id="new-pass" type="password" />
+        <button id="save-pass">Update password</button>
+      </div>
+      <div class="settings-grid">
+        <h4>Theme Mode</h4>
+        <div id="theme-mode-toggle" class="mode-toggle">
+          <button data-theme-mode="dark" type="button">Dark</button>
+          <button data-theme-mode="light" type="button">Light</button>
+          <button data-theme-mode="system" type="button">System</button>
+        </div>
+        <h4>Theme Presets</h4>
+        <div id="theme-presets" class="theme-grid"></div>
+        <div class="muted">Theme change only updates UI colors. Your data stays unchanged.</div>
+      </div>
+      <div class="settings-grid">
+        <h4>AI Connections</h4>
+        <div class="settings-subtitle">Select which AI will run in this system. You can tick/untick per provider.</div>
+        <div class="ai-provider-grid">
+          <div class="ai-provider-card" data-provider="openai">
+            <label class="remember"><input id="ai-use-openai" type="checkbox" /> <span class="provider-title">ChatGPT (OpenAI)</span></label>
+            <label>API Key</label>
+            <input id="ai-openai-key" type="password" autocomplete="off" placeholder="sk-..." />
+            <label>Model</label>
+            <select id="ai-openai-model-select"></select>
+            <input id="ai-openai-model-custom" class="model-custom" placeholder="Custom model id" />
+            <div id="ai-openai-meta" class="ai-provider-note"></div>
+          </div>
+          <div class="ai-provider-card" data-provider="gemini">
+            <label class="remember"><input id="ai-use-gemini" type="checkbox" /> <span class="provider-title">Gemini</span></label>
+            <label>API Key</label>
+            <input id="ai-gemini-key" type="password" autocomplete="off" placeholder="AIza..." />
+            <label>Model</label>
+            <select id="ai-gemini-model-select"></select>
+            <input id="ai-gemini-model-custom" class="model-custom" placeholder="Custom model id" />
+            <div id="ai-gemini-meta" class="ai-provider-note"></div>
+          </div>
+          <div class="ai-provider-card" data-provider="deepseek">
+            <label class="remember"><input id="ai-use-deepseek" type="checkbox" /> <span class="provider-title">DeepSeek</span></label>
+            <label>API Key</label>
+            <input id="ai-deepseek-key" type="password" autocomplete="off" placeholder="DeepSeek key" />
+            <label>Model</label>
+            <select id="ai-deepseek-model-select"></select>
+            <input id="ai-deepseek-model-custom" class="model-custom" placeholder="Custom model id" />
+            <div id="ai-deepseek-meta" class="ai-provider-note"></div>
+          </div>
+          <div class="ai-provider-card" data-provider="openrouter">
+            <label class="remember"><input id="ai-use-openrouter" type="checkbox" /> <span class="provider-title">OpenRouter</span></label>
+            <label>API Key</label>
+            <input id="ai-openrouter-key" type="password" autocomplete="off" placeholder="OpenRouter key" />
+            <label>Model</label>
+            <select id="ai-openrouter-model-select"></select>
+            <input id="ai-openrouter-model-custom" class="model-custom" placeholder="Custom model id" />
+            <div id="ai-openrouter-meta" class="ai-provider-note"></div>
+          </div>
+        </div>
+        <div class="muted">Model label format: <code>[Tier]</code> + <code>(Plan)</code>. Click <strong>Load Models via API</strong> to load full provider model lists and refresh free/paid detection.</div>
+        <button id="ai-load-models" class="secondary" type="button">Load Models via API</button>
+        <button id="save-ai-config">Save AI Settings</button>
+      </div>
+      <div class="settings-grid">
+        <h4>Communication APIs</h4>
+        <div class="settings-subtitle">Configure messaging connectors for employee communication channels.</div>
+        <div class="comm-grid">
+          <div class="comm-card" data-comm="whatsapp">
+            <label class="remember"><input id="comm-use-whatsapp" type="checkbox" /> WhatsApp</label>
+            <label>API Token</label>
+            <input id="comm-whatsapp-key" type="password" autocomplete="off" placeholder="Token / Access key" />
+            <label>Channel / Phone Id</label>
+            <input id="comm-whatsapp-channel" placeholder="Phone number id / chat id" />
+            <div id="comm-whatsapp-meta" class="comm-note"></div>
+          </div>
+          <div class="comm-card" data-comm="telegram">
+            <label class="remember"><input id="comm-use-telegram" type="checkbox" /> Telegram</label>
+            <label>Bot Token</label>
+            <input id="comm-telegram-key" type="password" autocomplete="off" placeholder="Bot token" />
+            <label>Chat Id</label>
+            <input id="comm-telegram-channel" placeholder="Chat ID / Thread" />
+            <div id="comm-telegram-meta" class="comm-note"></div>
+          </div>
+          <div class="comm-card" data-comm="discord">
+            <label class="remember"><input id="comm-use-discord" type="checkbox" /> Discord</label>
+            <label>Bot Token</label>
+            <input id="comm-discord-key" type="password" autocomplete="off" placeholder="Bot token" />
+            <label>Channel / Guild</label>
+            <input id="comm-discord-channel" placeholder="Channel ID" />
+            <div id="comm-discord-meta" class="comm-note"></div>
+          </div>
+          <div class="comm-card" data-comm="slack">
+            <label class="remember"><input id="comm-use-slack" type="checkbox" /> Slack</label>
+            <label>Bot/User Token</label>
+            <input id="comm-slack-key" type="password" autocomplete="off" placeholder="xoxb-..." />
+            <label>Channel</label>
+            <input id="comm-slack-channel" placeholder="channel id / name" />
+            <div id="comm-slack-meta" class="comm-note"></div>
+          </div>
+          <div class="comm-card" data-comm="messenger">
+            <label class="remember"><input id="comm-use-messenger" type="checkbox" /> Messenger</label>
+            <label>Page Access Token</label>
+            <input id="comm-messenger-key" type="password" autocomplete="off" placeholder="Page token" />
+            <label>Page / Recipient Id</label>
+            <input id="comm-messenger-channel" placeholder="Page ID / Recipient ID" />
+            <div id="comm-messenger-meta" class="comm-note"></div>
+          </div>
+        </div>
+        <button id="save-comm-config">Save Communication Settings</button>
+      </div>
+      <div class="settings-grid">
+        <h4>API Accounts Manager</h4>
+        <div class="settings-subtitle">Add multiple API tokens/accounts for AI and communication apps. Marked <strong>In Used</strong> when assigned in Chat slots. Tokens stay inside this browser (local storage).</div>
+        <div class="api-account-form">
+          <input id="api-account-edit-id" type="hidden" />
+          <div class="grid-2">
+            <div>
+              <label>Provider</label>
+              <select id="api-account-provider">
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Gemini</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="telegram">Telegram</option>
+                <option value="discord">Discord</option>
+                <option value="slack">Slack</option>
+                <option value="messenger">Messenger</option>
+              </select>
+            </div>
+            <div>
+              <label>Account Name</label>
+              <input id="api-account-name" placeholder="e.g. Telegram Bot Main" />
+            </div>
+            <div>
+              <label>API Key / Token</label>
+              <input id="api-account-token" type="password" autocomplete="off" placeholder="Token / API key" />
+            </div>
+            <div>
+              <label>Target / Channel Id</label>
+              <input id="api-account-target" placeholder="Chat id / Channel id / Page id" />
+            </div>
+          </div>
+          <div>
+            <label>Account Details</label>
+            <input id="api-account-detail" placeholder="Short description of this account" />
+          </div>
+          <div>
+            <label>System Use</label>
+            <input id="api-account-purpose" placeholder="Why this account is used in system" />
+          </div>
+          <div class="flex">
+            <button id="api-account-save">Save Account</button>
+            <button id="api-account-clear" class="secondary" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="api-account-list" class="api-account-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password prompt -->
+  <div id="password-modal" class="modal small">
+    <div class="card stack">
+      <h3 id="password-reason">Password required</h3>
+      <input id="password-check" type="password" placeholder="Enter password" />
+      <div class="between">
+        <button id="password-cancel" class="secondary">Cancel</button>
+        <button id="password-accept">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day status prompt -->
+  <div id="day-status-modal" class="modal small">
+    <div class="card stack">
+      <h3 id="day-status-title">Mark this day</h3>
+      <div id="day-status-actions">
+        <button id="day-status-yes">Yes</button>
+        <button id="day-status-no" class="secondary">No</button>
+        <button id="day-status-clear" class="secondary">Untick</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Log Modal -->
+  <div id="log-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3>Add log</h3>
+        <button id="close-log" class="secondary">Close</button>
+      </div>
+      <label>Date</label>
+      <input id="log-date" type="date" />
+      <label>Notes</label>
+      <textarea id="log-notes" placeholder="What did you do today?"></textarea>
+      <label>Attachment (image/audio/video)</label>
+      <input id="log-file" type="file" accept="image/*,audio/*,video/*" />
+      <button id="save-log">Save log</button>
+    </div>
+  </div>
+
+  <!-- Task Note Modal -->
+  <div id="task-note-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3 id="task-note-title">Task Notes</h3>
+        <button id="close-task-note" class="secondary">Close</button>
+      </div>
+      <label>Task Notes / Result</label>
+      <textarea id="task-note-text" placeholder="Write result, scripting notes, or task details..."></textarea>
+      <label>Upload (image/audio/video)</label>
+      <input id="task-note-file" type="file" accept="image/*,audio/*,video/*" />
+      <div class="between">
+        <div class="muted">Files saved per task</div>
+        <button id="save-task-note">Save Task Data</button>
+      </div>
+      <div id="task-note-attachments" class="attach-list"></div>
+      <div class="submission-box">
+        <h4 style="margin:0;">Employee Submissions</h4>
+        <div class="grid-2">
+          <div>
+            <label>Employee</label>
+            <select id="submission-employee"></select>
+          </div>
+          <div>
+            <label>Status</label>
+            <div id="submission-access-note" class="muted" style="padding-top:10px;">No employee selected.</div>
+          </div>
+        </div>
+        <label>Submission Text</label>
+        <textarea id="submission-text" placeholder="Employee modified note/script will be submitted here..."></textarea>
+        <div class="flex">
+          <button id="submission-add" type="button">Submit For Review</button>
+          <button id="submission-ai-generate" type="button" class="secondary">Generate AI Draft</button>
+        </div>
+        <div id="submission-list" class="submission-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="submission-action-modal" class="modal small">
+    <div class="card stack">
+      <h3>Submission Action</h3>
+      <div class="muted">Choose how to handle this employee submission.</div>
+      <button id="submission-action-replace">Replace Existing Task Note</button>
+      <button id="submission-action-append" class="secondary">Append Below Existing Note</button>
+      <button id="submission-action-pending" class="secondary">Keep Pending</button>
+      <button id="submission-action-delete" class="danger">Delete Submission</button>
+      <button id="submission-action-close" class="secondary">Close</button>
+    </div>
+  </div>
+
+  <!-- Trash Modal -->
+  <div id="trash-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3>Trash</h3>
+        <button id="close-trash" class="secondary">Close</button>
+      </div>
+      <div class="muted">Projects moved here can be restored or permanently deleted.</div>
+      <div id="trash-list"></div>
+    </div>
+  </div>
+
+  <div id="profile-card" class="profile-card hidden">
+    <div id="profile-avatar" class="avatar-large"></div>
+    <div>
+      <strong id="profile-name"></strong><br>
+      <span class="muted" id="profile-id"></span>
+    </div>
+    <div class="stack" style="margin-top:10px;">
+      <div class="music-box">
+        <strong>Focus Music</strong>
+        <select id="music-track"></select>
+        <div class="music-controls">
+          <button id="music-play" class="secondary" type="button">Play</button>
+          <button id="music-pause" class="secondary" type="button">Pause</button>
+          <button id="music-stop" class="secondary" type="button">Stop</button>
+        </div>
+        <input id="music-volume" type="range" min="0" max="100" value="45" />
+        <div id="music-status" class="music-source">Source: Free external music stream</div>
+      </div>
+      <button id="change-photo" class="secondary">Change photo</button>
+      <button id="logout-btn" class="danger">Logout</button>
+      <button id="close-profile" class="secondary">Close</button>
+    </div>
+  </div>
+
+  <!-- Modify Request Modal -->
+  <div id="modify-modal" class="modal small">
+    <div class="card stack">
+      <div class="between">
+        <h3>Modify</h3>
+        <button id="close-modify" class="secondary">Close</button>
+      </div>
+      <div class="toggle" id="modify-mode-toggle">
+        <button data-mod="idea" class="active">Idea</button>
+        <button data-mod="final">Final & Implement</button>
+      </div>
+      <label>Write website modification</label>
+      <textarea id="modify-req-text" placeholder="Write requested changes..."></textarea>
+      <div class="flex">
+        <button id="delete-current-modify" class="secondary">Delete Current Text</button>
+      </div>
+      <button id="save-modify-req">Save request</button>
+      <div class="muted">Saved items</div>
+      <div id="modify-list"></div>
+    </div>
+  </div>
+
+  <div id="brain-modal" class="modal">
+    <div class="card stack brain-layout">
+      <div class="between">
+        <h3>Brain Assistant</h3>
+        <button id="close-brain" class="secondary">Close</button>
+      </div>
+      <div class="muted">Ask one question and get response from your selected AI providers.</div>
+      <div class="brain-search">
+        <input id="brain-query" placeholder="Ask anything about your content workflow..." />
+        <button id="brain-ask">Search</button>
+      </div>
+      <div class="brain-search">
+        <input id="brain-web-query" placeholder="Google web search (show inside system)..." />
+        <button id="brain-web-search" class="secondary">Web Search</button>
+      </div>
+      <div id="brain-web-results" class="web-results"></div>
+      <label class="remember"><input id="brain-use-context" type="checkbox" checked /> Include current system data context</label>
+      <div id="brain-status" class="brain-status">Ready</div>
+      <div class="brain-panels">
+        <div class="brain-panel">
+          <div class="between">
+            <h4>ChatGPT</h4>
+            <span class="pill" id="brain-state-openai">Idle</span>
+          </div>
+          <div id="brain-response-openai" class="brain-response muted">No response yet.</div>
+        </div>
+        <div class="brain-panel">
+          <div class="between">
+            <h4>Gemini</h4>
+            <span class="pill" id="brain-state-gemini">Idle</span>
+          </div>
+          <div id="brain-response-gemini" class="brain-response muted">No response yet.</div>
+        </div>
+        <div class="brain-panel">
+          <div class="between">
+            <h4>DeepSeek</h4>
+            <span class="pill" id="brain-state-deepseek">Idle</span>
+          </div>
+          <div id="brain-response-deepseek" class="brain-response muted">No response yet.</div>
+        </div>
+        <div class="brain-panel">
+          <div class="between">
+            <h4>OpenRouter</h4>
+            <span class="pill" id="brain-state-openrouter">Idle</span>
+          </div>
+          <div id="brain-response-openrouter" class="brain-response muted">No response yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="clock-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3>Work Timer</h3>
+        <button id="close-clock" class="secondary">Close</button>
+      </div>
+      <div id="clock-display" class="clock-display">00:25:00</div>
+      <div class="clock-grid">
+        <div>
+          <label>Hours</label>
+          <input id="clock-hours" type="number" min="0" max="23" value="0" />
+        </div>
+        <div>
+          <label>Minutes</label>
+          <input id="clock-minutes" type="number" min="0" max="59" value="25" />
+        </div>
+        <div>
+          <label>Seconds</label>
+          <input id="clock-seconds" type="number" min="0" max="59" value="0" />
+        </div>
+      </div>
+      <div class="clock-sound-row">
+        <div>
+          <label>Alarm Sound Template</label>
+          <select id="clock-sound-select">
+            <option value="rain">Soft Rain</option>
+            <option value="wind">Night Wind</option>
+            <option value="forest">Forest Dawn</option>
+            <option value="stream">Stream Water</option>
+          </select>
+        </div>
+        <button id="clock-sound-preview" class="secondary" type="button">Preview</button>
+      </div>
+      <div class="clock-actions">
+        <button id="clock-start">Start</button>
+        <button id="clock-pause" class="secondary">Pause</button>
+        <button id="clock-resume" class="secondary">Resume</button>
+        <button id="clock-reset" class="secondary">Reset</button>
+      </div>
+      <div id="clock-status" class="clock-note">Set time and start.</div>
+      <div class="clock-note">When timer completes, today's date is auto-marked as <strong>Yes</strong> in main calendar.</div>
+    </div>
+  </div>
+
+  <div id="chat-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3>Chat Center</h3>
+        <button id="close-chat" class="secondary">Close</button>
+      </div>
+      <div class="muted">Assign Chat_1 / Chat_2 / Chat_3 using Telegram, Discord, WhatsApp. Same app cannot be repeated.</div>
+      <div id="chat-tabs" class="chat-tabs">
+        <button data-chat-tab="1" class="active">Chat_1</button>
+        <button data-chat-tab="2">Chat_2</button>
+        <button data-chat-tab="3">Chat_3</button>
+      </div>
+      <div id="chat-panel-1" class="chat-panel active"></div>
+      <div id="chat-panel-2" class="chat-panel"></div>
+      <div id="chat-panel-3" class="chat-panel"></div>
+    </div>
+  </div>
+
+  <div id="api-account-pick-modal" class="modal small">
+    <div class="card stack">
+      <h3 id="api-account-pick-title">Select Account</h3>
+      <div id="api-account-pick-list" class="stack"></div>
+      <button id="api-account-pick-close" class="secondary" type="button">Close</button>
+    </div>
+  </div>
+
+  <div id="send-employee-modal" class="modal">
+    <div class="card stack">
+      <div class="between">
+        <h3 id="send-employee-title">Send Task To Employee</h3>
+        <button id="close-send-employee" class="secondary">Close</button>
+      </div>
+      <div id="send-employee-list" class="employee-send-list"></div>
+      <label>Work Message</label>
+      <textarea id="send-employee-message" placeholder="Write work instruction only..."></textarea>
+      <div class="between">
+        <div id="send-employee-status" class="muted">Select one employee</div>
+        <button id="send-employee-submit">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="popup" class="popup"></div>
+
+  <script>
+    (function () {
+      const scriptSets = [
+        ['assets/js/config.js', '/CC_Taieb_S/assets/js/config.js', 'Assets/js/config.js'],
+        ['assets/js/backend-bridge.js', '/CC_Taieb_S/assets/js/backend-bridge.js', 'Assets/js/backend-bridge.js'],
+        ['assets/js/main.js', '/CC_Taieb_S/assets/js/main.js', 'Assets/js/main.js']
+      ];
+      function loadCandidate(candidates) {
+        return new Promise((resolve, reject) => {
+          let idx = 0;
+          const tryNext = () => {
+            if (idx >= candidates.length) { reject(new Error('script-not-found')); return; }
+            const src = candidates[idx++];
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = () => resolve(src);
+            s.onerror = tryNext;
+            document.body.appendChild(s);
+          };
+          tryNext();
+        });
+      }
+      scriptSets.reduce((p, set) => p.then(() => loadCandidate(set)), Promise.resolve()).catch(() => {});
+    })();
+  </script>
+</body>
+</html>
+
+
